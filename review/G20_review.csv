@@ -1,0 +1,11 @@
+session_id,decision,reason
+G37-T1-01,accept,"SRA-54 Explanation (trademark is property) and illustration (w) support the answer; all 3 quotes verbatim; keyword 54 correct"
+G37-T1-02,accept,"LA-19(1) gives a fresh period from signing and Explanation I covers an acknowledgment accompanied by a refusal to pay; quotes verbatim"
+G37-T2-01,accept,"SHC-126461 (Junaid Ghaffar J.) gives all three reasons (forgery not attributable to plaintiff, date of signing, two passports) and runs limitation from last default (last maturity 6.5.2012); turn 2 needs turn 1 to identify the suit"
+G37-T2-02,fix,"answer and quotes match SHC-139220 (fine of Rs.1,00,000 refunded; retrial barred by Article 13); but keyword 'Article 13' is too strict - change to 'Article 13|double jeopardy|same offence' so a correct paraphrase is not marked wrong"
+G37-T3-01,accept,"turn 5 cannot be answered without turn 1 (industrial consumer) and turn 2 (loop connection), with 2 filler turns between; PPC-462K text matches 3 years / six million rupees"
+G37-T3-02,accept,"CA-135 discharges the surety when the creditor gives the debtor time without the surety's consent; the extension (turn 2) and the guarantee (turn 1) are only in earlier turns"
+G37-T4-01,accept,"PPC-337X amendment note reads 'Act XV of 2010, ss.3 4 (w.e.f. 3 10 2007)'; keywords 2010 and 2007 correct; section named only in turn 1 and date only in turn 2"
+G37-T4-02,accept,"CPC-89A note reads 'Ins. by ord. 34 of 02, s. 2.' so it was inserted in 2002, after the 15 March 2001 filing date; section and date come only from turns 1-2"
+G37-T5-01,accept,"the Muslim Family Laws Ordinance 1961 is not in the corpus and no corpus document mentions it or talaq notices, so abstaining is correct"
+G37-T5-02,accept,"SHC-143887 confirms Wahid Bux was acquitted (17 Feb 2020) but no corpus document mentions any Supreme Court appeal, so the question cannot be answered"
