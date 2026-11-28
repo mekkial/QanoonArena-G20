@@ -1,0 +1,22 @@
+{
+  "gpu": "Tesla T4",
+  "sft_minutes": 201.7,
+  "sft_examples": 1851,
+  "over_max_len": 215,
+  "seed": 13,
+  "training": {
+    "max_train_examples": 2000,
+    "epochs": 2,
+    "lora_r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.05,
+    "learning_rate": 0.0002,
+    "dpo_beta": 0.1,
+    "dpo_learning_rate": 5e-05,
+    "max_seq_len": 2048
+  },
+  "first_loss": 0.6839326858520508,
+  "last_loss": 0.14496785402297974,
+  "adapter_hash": "ade2f70fdb9f",
+  "leakage_check": "OK: no overlap with evaluation questions."
+}
