@@ -1,0 +1,24 @@
+{"act": "PPC", "story": "A man snatched my handbag from the table while I was paying and ran off with it.", "gold": ["PPC-378", "PPC-379"]}
+{"act": "PPC", "story": "Somebody stole my bicycle from the lane behind the mosque.", "gold": ["PPC-378", "PPC-379"]}
+{"act": "PPC", "story": "A thief took jewellery from inside our house while we were asleep.", "gold": ["PPC-380", "PPC-378", "PPC-379"]}
+{"act": "PPC", "story": "Our office clerk took cash that belonged to his boss and disappeared.", "gold": ["PPC-381"]}
+{"act": "PPC", "story": "Two men with a knife robbed me of my wallet on the road.", "gold": ["PPC-390", "PPC-392"]}
+{"act": "PPC", "story": "A seller tricked me into paying for a motorbike that never existed.", "gold": ["PPC-415", "PPC-420"]}
+{"act": "PPC", "story": "I was scammed by a man who conned me into handing him my savings.", "gold": ["PPC-415", "PPC-420"]}
+{"act": "PPC", "story": "I gave my friend gold to keep safe and he sold it and kept the money.", "gold": ["PPC-405", "PPC-406"]}
+{"act": "PPC", "story": "The cheque my customer gave me bounced at the bank.", "gold": ["PPC-489F"]}
+{"act": "PPC", "story": "A man keeps threatening to kill me if I do not withdraw my complaint.", "gold": ["PPC-503", "PPC-506"]}
+{"act": "PPC", "story": "Someone is blackmailing me and demanding money by putting me in fear of injury.", "gold": ["PPC-383"]}
+{"act": "PPC", "story": "My neighbour broke the windows of my car on purpose.", "gold": ["PPC-425", "PPC-427"]}
+{"act": "PPC", "story": "A stranger broke into my house at night and refused to leave.", "gold": ["PPC-441", "PPC-448"]}
+{"act": "PPC", "story": "My cousin made a fake signature on a land paper in my name.", "gold": ["PPC-463", "PPC-468"]}
+{"act": "PPC", "story": "A shopkeeper bought my stolen phone knowing it was taken from me.", "gold": ["PPC-411"]}
+{"act": "PPC", "story": "My little nephew was taken away from his parents by a stranger.", "gold": ["PPC-361"]}
+{"act": "PPC", "story": "A person is spreading lies about me that are ruining my reputation.", "gold": ["PPC-499"]}
+{"act": "TPA", "story": "My tenant stayed on in the flat after the rent agreement ended and I accepted rent.", "gold": ["TPA-116"]}
+{"act": "SRA", "story": "I was thrown out of my own plot by force and want it back.", "gold": ["SRA-8"]}
+{"act": "SRA", "story": "I want the court to make the seller go through with the sale he agreed to.", "gold": ["SRA-12"]}
+{"act": "CA", "story": "I stood as guarantor and now the lender gave the borrower extra time without asking me.", "gold": ["CA-135"]}
+{"act": "CA", "story": "The other party broke our deal and I lost money because of it.", "gold": ["CA-73"]}
+{"act": "CA", "story": "I was forced and pressured into signing the deal against my will.", "gold": ["CA-19"]}
+{"act": "LA", "story": "My debtor admitted in a signed letter that he owes me, before the time limit ran out.", "gold": ["LA-19"]}
