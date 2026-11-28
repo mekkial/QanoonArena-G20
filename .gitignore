@@ -15,3 +15,5 @@ report/*.out
 .pytest_cache/
 # another group's questions: for review only, not ours to share
 contrib/to_review_*.jsonl
+# working list for labelling; the final file is ERRORS.csv
+ERRORS_candidates.csv
