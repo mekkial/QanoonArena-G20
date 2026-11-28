@@ -214,8 +214,8 @@ Marks are multiplied by the viva score, and each member is questioned separately
 | When | mekkial | Ahmed | Zarpash |
 |---|---|---|---|
 | 28 Nov eve | Finish training; Phase 0 Drive sharing | Phase 0 setup | Phase 0 setup |
-| 29 Nov AM | Start D1 | Timing test, then D2 | Start D4 |
-| 29 Nov PM | Finish D1; MODEL_CARD.md | D3; download secret file when out; labelling | X1; labelling; paper Method |
+| 29 Nov AM | (GPU quota used up) | Timing test, then D1, then D2 | DEMO, then D4 |
+| 29 Nov PM | Fill MEMORY.md from DEMO output | D3; download secret file when out; labelling | X1; labelling; paper Method |
 | 30 Nov AM | – | T2, then T4; integrate dev by noon | T1, then T3; paper Results draft |
 | 30 Nov PM | Add instructor to repo | Integrate test by 6 PM; tables; checklist | O1/O2 if GPU left; paper final by 9 PM |
 | 30 Nov 10 PM | – | **Submit** | – |
