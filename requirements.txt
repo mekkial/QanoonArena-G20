@@ -3,9 +3,9 @@ langgraph>=0.4,<2
 pyyaml>=6
 networkx>=3             # M3 temporal graph memory
 torch>=2.3
-transformers>=4.51          # Qwen3 support
+transformers>=4.51,<5        # Qwen3 support; <5 because harness/backends.py expects apply_chat_template to return a tensor (see DEVIATIONS.md)
 accelerate>=0.30
-peft>=0.13
+peft>=0.13,<1
 bitsandbytes>=0.43; platform_system == "Linux"
 # optional, for Langfuse / Arize Phoenix dashboards:
 #   pip install opentelemetry-sdk opentelemetry-exporter-otlp
