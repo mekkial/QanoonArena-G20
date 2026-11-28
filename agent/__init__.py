@@ -6,6 +6,8 @@
     answer, info = bot.respond("demo", 1, "Which section of the PPC defines theft?")
     print(answer.display())
 """
+import os
+
 from harness.backends import make_backend
 from harness.common import load_config
 
@@ -17,7 +19,11 @@ def build_agent(memory: str = "M0", backend: str | None = None, adapter_path: st
                 seed: int = 13, tracer=None, cfg: dict | None = None) -> LegalAgent:
     cfg = cfg or load_config()
     be = make_backend(backend, adapter_path, cfg)
-    return LegalAgent(get_memory(memory), be, cfg=cfg, tracer=tracer, seed=seed)
+    cls = LegalAgent
+    if os.environ.get("QA_OPEN") == "1":       # open-leaderboard version only (bonus), see open_tricks.py
+        from .open_tricks import OpenLegalAgent
+        cls = OpenLegalAgent
+    return cls(get_memory(memory), be, cfg=cfg, tracer=tracer, seed=seed)
 
 
 __all__ = ["build_agent", "LegalAgent"]

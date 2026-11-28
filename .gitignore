@@ -17,3 +17,9 @@ report/*.out
 contrib/to_review_*.jsonl
 # working list for labelling; the final file is ERRORS.csv
 ERRORS_candidates.csv
+# secret test questions: never commit or share
+secret_test_questions.jsonl
+G20_shared/
+run_*.log
+timing_*.log
+report/*.pdf.tmp

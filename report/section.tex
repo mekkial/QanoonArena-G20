@@ -1,0 +1,184 @@
+% =====================================================================
+% QanoonArena - AI-4016 Assignment 3 - Step 6 paper section template
+% Group G20 copy. Fill the \todo{}s, then compile:  pdflatex section.tex
+% Tables: harness.summarize --latex (main), agent.monitor.paper_tables (ablation, cost, errors)
+% Keep the headings, table layouts and macros: your section is merged
+% into the class paper as it is. Limit: 3 pages plus appendix.
+% =====================================================================
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{mathptmx}          % Times
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+
+% ---- fill these in ---------------------------------------------------
+\newcommand{\groupid}{G20}
+\newcommand{\memtype}{M3 (temporal graph memory)}
+\newcommand{\traintype}{A1 (QLoRA SFT)}
+\newcommand{\members}{\todo{full names of the three members}}
+% ----------------------------------------------------------------------
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{QanoonArena: \memtype{} with \traintype{}\\[2pt]\large Group \groupid{}}
+\author{\members}
+\date{AI-4016 Agentic AI, Fall 2026, FAST-NUCES Islamabad}
+
+\begin{document}
+\maketitle
+
+\section{Method}
+\label{sec:\groupid-method}
+
+\subsection{Memory}
+M3 keeps one NetworkX multigraph per conversation, built only from the \emph{user's} messages by
+rules (no model calls, so it is identical for all seeds and adds no generation tokens). A central
+\texttt{matter} node links to: fact sentences (\texttt{stated}), dates (\texttt{occurred\_on}; ISO date and
+precision), party roles (\texttt{involves}), statute sections that exist in the corpus
+(\texttt{concerns\_section}, including ``the same Act''), and Sindh High Court judgments named by
+party or case number (\texttt{concerns\_case}). For every section the user names, its official
+amendment notes are joined from corpus metadata (\texttt{amended\_by}); an amendment's year is the
+latest year written in its note (two-digit years expanded), which matches the gold year in all 20
+practice T4 questions, and a ``w.e.f.'' date is used when present.
+
+\textbf{Write policy.} After every turn (\texttt{memory\_write} node) we store dates, sections,
+cases, parties and statement sentences scored by importance (date 2, section or case 2, party 1,
+money 1, legal word 1, everyday wording of a legal matter 1; a sentence needs 1 point, and the
+user's first real statement is always kept). Never written: the bot's answer, retrieved documents,
+raw model output, citation flags, questions, greetings and answer-style requests, so a wrong bot
+answer cannot become a remembered fact. \textbf{Corrections:} ``not $X$'' retires $X$; a correction
+phrase (``sorry'', ``I meant'', ``actually'') with a new value but no ``not $X$'' retires the newest
+item of that kind. Retired edges are kept with the turn and replacement, a \texttt{CORRECTED} line is
+shown, and older sentences are marked ``(corrected by the user in turn $N$)''.
+
+\textbf{Read policy.} Before retrieval (\texttt{memory\_read}) each active item becomes one line with a
+priority: first fact 100, section 98, law version 96, date 94, case 92, ``as of date'' in-force check
+90, corrections 86--88, amendment note text 70 (at most 4), parties 60, other facts 40--75. Lines are
+taken in priority order until the 768-token budget is full, so minor facts and note text are dropped
+first. The retrieval hint adds ``\emph{Act} section \emph{N} \emph{title}'' (which triggers the fixed
+retriever's section-number boost), case titles, statute words for everyday wording from a small
+table (e.g.\ ``took my phone'' $\to$ theft), and up to 20 key words of the first fact. Section and
+case ids in memory count as seen documents for citation grounding. Full rules and three example
+conversations: \texttt{MEMORY.md}.
+
+\subsection{Training}
+A1 is QLoRA supervised fine-tuning of the pinned Qwen3-4B-Instruct-2507 (4-bit NF4). The data are
+the 1{,}851 examples from \texttt{harness.build\_sft\_data} on the training split (T1 800, T2 358,
+T4 307, T3 199, T5 187), each in the bot's exact prompt format with the gold JSON answer as target;
+the loss is computed on the answer only. The leakage check reported \todo{paste the line from
+\texttt{leakage\_output.txt}}. Settings match \texttt{config.yaml}: 2 epochs, LoRA $r{=}16$,
+$\alpha{=}32$, dropout 0.05, learning rate $2\times10^{-4}$ (cosine), batch 1 with 8-step gradient
+accumulation, max length 2048 (215 examples were longer and were truncated), seed 13, fp16 on a
+Colab T4 with the LoRA weights kept in float32. Training took \todo{minutes from
+\texttt{train\_info.json}}; loss fell from \todo{first} to \todo{last}. Adapter: \todo{Drive link},
+hash \texttt{\todo{adapter\_hash}}. The training prompts use the M0 window memory (fixed by the
+harness), not M3's memory lines.
+
+\subsection{Citation monitor}
+\texttt{cite\_check} runs after generation. Every cited id the bot did not see this turn
+(retrieved documents plus section and case ids held in memory) is flagged, and ids that do not
+exist in the corpus are listed. Ungrounded ids are \emph{dropped} from the citations; if the answer
+cited something and none of it was seen, the answer is \emph{blocked} and replaced by ``I am not
+sure'', with the original text kept in the trace. Section numbers written in the answer text but
+not seen are only flagged, because judgments legitimately mention other sections. We block rather
+than only flag because a citation the bot never saw is unsupported, and the score penalises
+ungrounded citations more than an abstention.
+
+\section{Results}
+\label{sec:\groupid-results}
+
+Table~\ref{tab:\groupid-main} gives the four versions on the practice set, the mean over the three
+fixed seeds, with 95\% bootstrap confidence intervals over conversations. Paste the rows printed
+by \texttt{python -m harness.summarize --group \groupid{} --split dev --latex}.
+
+\begin{table}[h]
+\centering\small
+\caption{Four versions of group \groupid{} on the practice set (mean of 3 seeds, 95\% CI).}
+\label{tab:\groupid-main}
+\begin{tabular}{lcccccr}
+\toprule
+Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/turn \\
+\midrule
+M0+A0 & \todo{} & & & & & \\
+M3+A0 & & & & & & \\
+M0+A1 & & & & & & \\
+M3+A1 & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Effects.} Memory effect: \todo{+x.xx [a, b]} points. Training effect: \todo{+x.xx [a, b]}
+points. Interaction: \todo{+x.xx [a, b]} points. \todo{One sentence each: do memory and training add up,
+overlap or interfere?}
+
+\begin{table}[h]
+\centering\small
+\caption{Memory budget inside M3 (practice set, M3+A1, mean of 3 seeds).}
+\label{tab:\groupid-ablation}
+\begin{tabular}{lccc}
+\toprule
+Setting & Score & Memory recall & Tokens/turn \\
+\midrule
+budget 256 (G20EXP) & & & \\
+budget 768 (default) & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h]
+\centering\small
+\caption{Cost of each version.}
+\label{tab:\groupid-cost}
+\begin{tabular}{lccc}
+\toprule
+Version & Latency p50 (ms) & Latency p95 (ms) & Training GPU-hours \\
+\midrule
+M0+A0 & & & 0 \\
+M3+A0 & & & 0 \\
+M0+A1 & & & \\
+M3+A1 & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Analysis}
+\label{sec:\groupid-analysis}
+
+\begin{table}[h]
+\centering\small
+\caption{Labelled failures per version (codes E1 to E8, from \texttt{ERRORS.csv}).}
+\label{tab:\groupid-errors}
+\begin{tabular}{lcccccccc}
+\toprule
+Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
+\midrule
+M0+A0 & & & & & & & & \\
+M3+A0 & & & & & & & & \\
+M0+A1 & & & & & & & & \\
+M3+A1 & & & & & & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{What the interaction and the failure counts tell you. Then two annotated traces, turn by turn:
+one success and one failure. Quote the memory read/write and the citations from the trace.}
+
+\section{Limitations and ethics}
+\todo{What the system must not be used for; where it was wrong in ways a lay user could not detect;
+every deviation from the fixed controls (or ``None'').}
+
+\section*{Contributions}
+\begin{itemize}[leftmargin=*,nosep]
+\item \todo{Member One: what they built, ran and wrote.}
+\item \todo{Member Two: ...}
+\item \todo{Member Three: ...}
+\end{itemize}
+
+\appendix
+\section{Appendix}
+\todo{Optional: extra tables, prompts by hash, more traces.}
+
+\end{document}

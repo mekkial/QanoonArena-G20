@@ -4,19 +4,37 @@ from agent.monitor.dashboard import build_html, load_runs, mean_sd
 from agent.monitor.error_candidates import suggest_code
 
 
-def write_run(d, cfg, seed, score, tok, unground):
-    s = {"score": score, "accuracy": 0.5, "citation_f1": 0.4, "tokens_per_turn": tok, "latency_p50_ms": 100,
-         "latency_p95_ms": 200, "ungrounded_rate": unground, "n_turns": 10}
-    (d / f"G20_{cfg}_dev_s{seed}.json").write_text(json.dumps({"summary": s, "backend": "hf"}))
+from harness.evaluate import RESULT_COLUMNS
+
+
+def write_run(d, cfg, seed, correct, tok, unground=0, n=4):
+    import csv
+    with open(d / f"G20_{cfg}_dev_s{seed}.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=RESULT_COLUMNS)
+        w.writeheader()
+        for i in range(n):
+            w.writerow({k: "" for k in RESULT_COLUMNS} | dict(
+                config=cfg, seed=seed, session_id=f"S{i}", turn=1, family="T1", correct=correct,
+                cite_precision=1, cite_recall=1, abstain_expected=0, abstained=0, memory_recall="",
+                ungrounded_cites=unground, parse_ok=1, tokens_in=tok, tokens_out=0, latency_ms=100, mem_tokens=0))
 
 
 def test_load_runs_groups_by_version_and_seed(tmp_path):
-    write_run(tmp_path, "M0+A0", 13, 40, 1000, 0.1)
-    write_run(tmp_path, "M0+A0", 42, 44, 1100, 0.2)
-    write_run(tmp_path, "M3+A0", 13, 50, 1200, 0.0)
-    (tmp_path / "G21_M0+A0_dev_s13.json").write_text("{}")          # other group: ignored
+    write_run(tmp_path, "M0+A0", 13, 1, 1000)
+    write_run(tmp_path, "M0+A0", 42, 0, 1000)
+    write_run(tmp_path, "M3+A0", 13, 1, 1200)
+    (tmp_path / "G21_M0+A0_dev_s13.csv").write_text("x")             # other group: ignored
     runs = load_runs("G20", "dev", tmp_path)
     assert sorted(runs) == ["M0+A0", "M3+A0"] and sorted(runs["M0+A0"]) == [13, 42]
+
+
+def test_scores_use_the_m0_token_baseline_not_the_run_json(tmp_path):
+    write_run(tmp_path, "M0+A0", 13, 1, 1000)
+    write_run(tmp_path, "M3+A0", 13, 1, 2000)       # twice the tokens -> efficiency 0.5
+    runs = load_runs("G20", "dev", tmp_path)
+    assert runs["M0+A0"][13]["efficiency"] == 1.0
+    assert runs["M3+A0"][13]["efficiency"] == 0.5
+    assert runs["M3+A0"][13]["score"] == runs["M0+A0"][13]["score"] - 7.5
 
 
 def test_mean_sd():
@@ -25,8 +43,8 @@ def test_mean_sd():
 
 
 def test_html_lists_every_version_and_metric(tmp_path):
-    write_run(tmp_path, "M0+A0", 13, 40, 1000, 0.1)
-    write_run(tmp_path, "M3+A1", 13, 55, 1300, 0.0)
+    write_run(tmp_path, "M0+A0", 13, 1, 1000, 1)
+    write_run(tmp_path, "M3+A1", 13, 0, 1300)
     html = build_html(load_runs("G20", "dev", tmp_path), "G20", "dev")
     for word in ("M0+A0", "M3+A1", "Score", "Tokens per turn", "Latency", "Ungrounded", "<svg"):
         assert word in html

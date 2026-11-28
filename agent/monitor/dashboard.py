@@ -2,13 +2,14 @@
 
     python -m agent.monitor.dashboard --group G20 --split dev     # writes report/dashboard_<group>_<split>.html
 
-Reads only the run manifests in results/ (written by harness.evaluate) and, if present, the
+Reads the result CSVs in results/ (written by harness.evaluate) and, if present, the
 cite_check spans in traces/ (how often the checker dropped or blocked citations).
 Bars show the mean of the seeds; the black line is +/- one standard deviation across seeds.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import html
 import json
 import re
@@ -16,7 +17,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import mean, stdev
 
-from harness.common import ROOT
+from harness.common import ROOT, load_config
+from harness.metrics import aggregate
 
 ORDER = ["M0+A0", "M3+A0", "M0+A1", "M3+A1"]
 NAMES = {"M0+A0": "V1 baseline", "M3+A0": "V2 memory", "M0+A1": "V3 training", "M3+A1": "V4 both"}
@@ -24,18 +26,33 @@ COLORS = ["#8a8f98", "#2f7ed8", "#e0892b", "#2a9d5c"]
 PANELS = [("score", "Score (0-100)", 1), ("accuracy", "Accuracy", 1), ("citation_f1", "Citation F1", 1),
           ("tokens_per_turn", "Tokens per turn", 1), ("latency_p50_ms", "Latency p50 (s)", 0.001),
           ("latency_p95_ms", "Latency p95 (s)", 0.001), ("ungrounded_rate", "Ungrounded citation rate", 1)]
-_FILE = re.compile(r"^(?P<g>[^_]+)_(?P<cfg>M\d\+A\d)_(?P<split>[^_]+)_s(?P<seed>\d+)\.json$")
+_FILE = re.compile(r"^(?P<g>[^_]+)_(?P<cfg>M\d\+A\d)_(?P<split>[^_]+)_s(?P<seed>\d+)\.csv$")
 
 
-def load_runs(group: str, split: str, results_dir: Path) -> dict[str, dict[int, dict]]:
-    runs: dict[str, dict[int, dict]] = defaultdict(dict)
-    for fp in sorted(Path(results_dir).glob("*.json")):
+def _csv_rows(group, split, results_dir) -> dict[str, dict[int, list]]:
+    rows: dict[str, dict[int, list]] = defaultdict(dict)
+    for fp in sorted(Path(results_dir).glob("*.csv")):
         m = _FILE.match(fp.name)
         if m and m["g"] == group and m["split"] == split:
-            summary = json.loads(fp.read_text()).get("summary") or {}
-            if summary:
-                runs[m["cfg"]][int(m["seed"])] = summary
-    return dict(runs)
+            with open(fp, encoding="utf-8") as f:
+                r = list(csv.DictReader(f))
+            if r:
+                rows[m["cfg"]][int(m["seed"])] = r
+    return rows
+
+
+def load_runs(group: str, split: str, results_dir: Path, baseline_group: str | None = None) -> dict[str, dict[int, dict]]:
+    """{version: {seed: summary}}, recomputed from the result CSVs like harness.summarize does:
+    efficiency uses the mean M0+A0 tokens per turn of the same group and split (or of
+    baseline_group, e.g. G20 for the G20EXP experiment runs). (A run's own .json
+    says efficiency 1.0 when the M0+A0 file was not on that machine when it ran.)"""
+    rows = _csv_rows(group, split, results_dir)
+    weights = load_config()["scoring"]["weights"]
+    base_rows = _csv_rows(baseline_group, split, results_dir) if baseline_group else rows
+    base = None
+    if "M0+A0" in base_rows:
+        base = mean(aggregate(r, weights)["tokens_per_turn"] for r in base_rows["M0+A0"].values())
+    return {c: {s: aggregate(r, weights, base) for s, r in by_seed.items()} for c, by_seed in rows.items()}
 
 
 def mean_sd(xs: list[float]) -> tuple[float, float]:
@@ -106,7 +123,7 @@ table{{border-collapse:collapse;margin-top:18px;width:100%;max-width:900px}}
 td,th{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}}
 </style></head><body>
 <h1>QanoonArena {html.escape(group)}: four versions on the {html.escape(split)} set</h1>
-<p>Mean over seeds; the black line is &plusmn; one standard deviation. Source: results/*.json and traces/ (citation checker actions).</p>
+<p>Mean over seeds; the black line is &plusmn; one standard deviation. Source: results/*.csv (scored like harness.summarize) and traces/ (citation checker actions).</p>
 <div class="grid">{''.join(cards)}</div>
 <table><tr><th>Version</th><th>Meaning</th><th>Seeds</th><th>Score</th><th>Citations dropped</th>
 <th>Answers blocked</th><th>Flag only</th></tr>{''.join(rows)}</table>
