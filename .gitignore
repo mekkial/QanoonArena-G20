@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.venv/
+traces/
+submission/
+adapters/
+outputs/
+data_sft*.jsonl
+*.dpo_seed.jsonl
+.ipynb_checkpoints/
+report/*.aux
+report/*.log
+report/*.out
+.DS_Store
+.pytest_cache/
+# another group's questions: for review only, not ours to share
+contrib/to_review_*.jsonl
