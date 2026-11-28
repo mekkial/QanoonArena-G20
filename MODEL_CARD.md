@@ -3,7 +3,7 @@
 ## Adapter
 | Item | Value |
 | --- | --- |
-| Download link (Hugging Face or Google Drive) | _Google Drive view link to `G20_shared/G20_A1` (mekkial adds it)_ |
+| Download link (Hugging Face or Google Drive) | https://drive.google.com/drive/folders/1xGeqXlJqr2jzTKQgTjF3yNvZVwPFpLVv?usp=sharing |
 | Base model | Qwen/Qwen3-4B-Instruct-2507 (from harness/config.yaml) |
 | Method | QLoRA SFT (4-bit NF4 base, LoRA on q/k/v/o and gate/up/down projections; loss on the answer only) |
 | Adapter hash (`harness.common.file_hash`, the run manifest's `adapter_hash`) | `ade2f70fdb9f` |

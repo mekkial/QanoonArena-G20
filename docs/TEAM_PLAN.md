@@ -40,7 +40,7 @@ The secret test is **not released yet**; it stays open for 48 hours once release
 
 Of the **remaining** work: Ahmed ≈ 48%, Zarpash ≈ 48%, mekkial ≈ 4%. mekkial runs only one job, because the ~5 hours of GPU for training (including the run lost to a disconnect) came from their account. Ahmed also integrates and submits, and Zarpash or Ahmed runs the bonus version; neither shows up in marks. The numbers are estimates and can be adjusted.
 
-What's left for mekkial: share the adapter, run 1 evaluation job (D1, the baseline), finish `MODEL_CARD.md`/`MEMORY.md`, and add the instructor to the repo (see below).
+What's left for mekkial: share the adapter (done), finish `MODEL_CARD.md`/`MEMORY.md`, and add the instructor to the repo. mekkial's free Colab GPU quota ran out after the 3.4 GPU-hours of training, so D1 and the DEMO job moved to Ahmed and Zarpash.
 
 **Decisions already taken (from mekkial):**
 - Ahmed and Zarpash do the remaining work, including ERRORS.csv, the dashboard screenshot and the trace export.
@@ -113,10 +113,11 @@ Estimate: dev = 241 turns per seed. Use the measured seconds per turn to check t
 
 | Job | Version | Split | Group | Extra | Runner |
 |---|---|---|---|---|---|
-| D1 | M0+A0 baseline | dev | G20 | – | **mekkial** |
+| D1 | M0+A0 baseline | dev | G20 | – | **Ahmed** (reassigned: mekkial's Colab GPU quota was used up by training) |
 | D2 | M3+A0 | dev | G20 | – | **Ahmed** |
 | D3 | M0+A1 | dev | G20 | adapter | **Ahmed** |
 | D4 | M3+A1 | dev | G20 | adapter | **Zarpash** |
+| DEMO | M3 memory demo for `MEMORY.md` (3 short conversations, ~15 min) | – | – | `JOB="DEMO"` | **Zarpash**, first (send `G20_shared/m3_demo_output.txt` to mekkial) |
 | X1 | M3+A1, memory budget 256 (Step 5 experiment) | dev | G20EXP | `QA_M3_BUDGET=256` | **Zarpash** |
 | T1 | M0+A0 | test | G20 | secret file | **Zarpash** |
 | T2 | M3+A0 | test | G20 | secret file | **Ahmed** |
