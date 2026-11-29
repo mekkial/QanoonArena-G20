@@ -60,8 +60,10 @@ this figure is likely optimistic.
 
 ## 5. Three example conversations
 
-Produced by `python -m agent.m3_demo`. *Memory contents are from the real memory code; the final
-answers below still need to be produced with the real model.*
+Produced by `python -m agent.m3_demo --backend hf` on a Colab T4 (job `DEMO` in
+`notebooks/g20_eval_colab.ipynb`): version M3+A0, i.e. our memory with the base Qwen3-4B model and no adapter.
+Memory contents and final answers are copied unchanged from that run's output
+(`report/m3_demo_output.txt`; trace `traces/M3DEMO_20261129-104231.jsonl`).
 
 ### Example 1: memory working normally
 
@@ -85,7 +87,16 @@ AMENDMENT of PPC-489F [2002]: Ins. by Ord. 85 of 2002, s.2.
 
 PPC-489F is the first retrieved document. Turn 3 adds nothing to memory.
 
-Final answer: _to be filled from the real-model run._
+Final answer (sources: PPC-489F):
+
+> Yes, Section 489F was already in force when the cheque bounced on 10 May 2001, as the amendment by Ordinance 85 of 2002 was not in force at that time. The section was added by Ordinance 85 of 2002, Section 2, which came into force after 2001.
+
+The memory did its job: the section, the date and the line `AS OF 2001-05-10: ... not yet in force: 2002`
+were all in the prompt, PPC-489F was retrieved first and cited. **The model still reasoned wrongly**: the
+note "Ins. by Ord. 85 of 2002" means the section was *inserted* in 2002, so it was **not** in the Code on
+10 May 2001. The answer names the right law (Ordinance 85 of 2002) but contradicts itself on the main
+question. This is an E2 error (wrong version of the law) made by the model, not by the memory; a clearer
+memory line ("PPC-489F did not exist before 2002") might help.
 
 ### Example 2: the user corrects an earlier fact
 
@@ -120,7 +131,14 @@ The correction works. The everyday-word table adds "theft" to the search ("took 
 section 378 (theft) is retrieved for turn 4, although not as the first result and without section 379
 (its punishment).
 
-Final answer: _to be filled from the real-model run._
+Final answer (sources: PPC-378):
+
+> The facts provided involve a cousin taking a mobile phone from the complainant's shop on 5 March 2025. This situation involves the unlawful taking of property from another person's possession. However, the documents provided do not contain any provision of the Pakistan Penal Code, 1860 that specifically addresses the taking of a mobile phone from a shop or the act of taking property without consent in such a context. The only relevant provision mentioned is Section 378 (Theft), which deals with dishonestly removing property from another person's possession. Since the mobile phone was taken from a shop, it may fall under the definition of theft under Section 378 of the PPC, 1860, if the act was done dishonestly and without consent. However, none of the documents explicitly discuss the taking of a mobile phone from a shop or the specific facts of the case. Therefore, based solely on the provided documents, the correct section cannot be definitively determined.
+
+The correction reached the answer: it uses the **corrected** date (5 March 2025) and the **corrected**
+party (cousin), and never mentions 3 March or the neighbour. Retrieval for turn 4 was SHC-138377, PPC-378,
+SHC-122208, SHC-127603, PPC-381A; the answer cites PPC-378 (theft) correctly but hedges, because section
+379 (punishment for theft) was not retrieved.
 
 ### Example 3: a case where our memory still fails, and why
 
@@ -141,4 +159,12 @@ in words, not by number, so there is no section node and no amendment history. T
 "stayed on" but not "stays on", and the other search words come only from the first statement, so
 section 116 of the Transfer of Property Act is not retrieved.
 
-Final answer: _to be filled from the real-model run._
+Final answer (sources: CPC-128):
+
+> The section that applies is Section 128 of the Code of Civil Procedure, 1908, which deals with suits for the recovery of immoveable property, including cases where a tenant remains after the lease has expired or failed to pay rent. This section has not been amended in the provided documents to alter its applicability or scope. The relevant provision is cited under [CPC-128].
+
+**Wrong, as expected.** Retrieval returned SHC-144051, SRA-8, CPC-128, CPC-4, CPC-16, not section 116 of
+the Transfer of Property Act (holding over). The everyday-word table turned "locked me out" into "recovery
+of specific immoveable property", which pulled in SRA-8 and CPC-128 instead. With no section node there is
+no amendment history, so the "has it been amended?" part is answered without any amendment note. The
+model also describes CPC-128 with words that are not in that section (E5).

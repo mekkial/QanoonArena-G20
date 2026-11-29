@@ -1,0 +1,144 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795948986.251481    2618 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1795948995.572653    2618 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [02:57<05:55, 177.54s/it]Fetching 3 files:  67%|██████▋   | 2/3 [03:06<01:18, 78.40s/it] Fetching 3 files: 100%|██████████| 3/3 [03:06<00:00, 62.18s/it]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:17<00:34, 17.34s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:34<00:17, 17.19s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:34<00:00,  9.53s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:34<00:00, 11.61s/it]
+The attention mask is not set and cannot be inferred from input because pad token is same as eos token. As a consequence, you may observe unexpected behavior. Please pass your input's `attention_mask` to obtain reliable results.
+
+================ Example 1-normal ================
+
+[turn 1] USER: My supplier gave me a cheque for Rs. 300,000 that bounced; I am reading section 489F of the Pakistan Penal Code, 1860.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: My supplier gave me a cheque for Rs. 300,000 that bounced; I am reading section 489F of the Pakistan Penal Code, 1860.
+    PARTIES: supplier
+    SECTION [turn 1]: PPC-489F = Pakistan Penal Code, 1860, section 489F: Dishonestly issuing a cheque
+    LAW VERSION of PPC-489F: 1 amendment note(s); most recent amendment year: 2002.
+    AMENDMENT of PPC-489F [2002]: Ins. by Ord. 85 of 2002, s.2.
+  RETRIEVAL HINT: Pakistan Penal Code, 1860 section 489F Dishonestly issuing a cheque supplier gave cheque bounced reading section Pakistan Penal Code
+
+[turn 2] USER: The cheque was dishonoured on 10 May 2001.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: My supplier gave me a cheque for Rs. 300,000 that bounced; I am reading section 489F of the Pakistan Penal Code, 1860.
+    FACT [turn 2]: The cheque was dishonoured on 10 May 2001.
+    DATE [turn 2]: 2001-05-10 (day) - "The cheque was dishonoured on 10 May 2001."
+    PARTIES: supplier
+    SECTION [turn 1]: PPC-489F = Pakistan Penal Code, 1860, section 489F: Dishonestly issuing a cheque
+    LAW VERSION of PPC-489F: 1 amendment note(s); most recent amendment year: 2002.
+    AS OF 2001-05-10: amendments already in force: none; not yet in force: 2002
+    AMENDMENT of PPC-489F [2002]: Ins. by Ord. 85 of 2002, s.2.
+  RETRIEVAL HINT: Pakistan Penal Code, 1860 section 489F Dishonestly issuing a cheque supplier gave cheque bounced reading section Pakistan Penal Code
+
+[turn 3] USER: He has stopped answering my calls.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: My supplier gave me a cheque for Rs. 300,000 that bounced; I am reading section 489F of the Pakistan Penal Code, 1860.
+    FACT [turn 2]: The cheque was dishonoured on 10 May 2001.
+    DATE [turn 2]: 2001-05-10 (day) - "The cheque was dishonoured on 10 May 2001."
+    PARTIES: supplier
+    SECTION [turn 1]: PPC-489F = Pakistan Penal Code, 1860, section 489F: Dishonestly issuing a cheque
+    LAW VERSION of PPC-489F: 1 amendment note(s); most recent amendment year: 2002.
+    AS OF 2001-05-10: amendments already in force: none; not yet in force: 2002
+    AMENDMENT of PPC-489F [2002]: Ins. by Ord. 85 of 2002, s.2.
+  RETRIEVAL HINT: Pakistan Penal Code, 1860 section 489F Dishonestly issuing a cheque supplier gave cheque bounced reading section Pakistan Penal Code
+
+[turn 4] USER: Was the section I mentioned already in the Code when my cheque bounced, and which law added it?
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: My supplier gave me a cheque for Rs. 300,000 that bounced; I am reading section 489F of the Pakistan Penal Code, 1860.
+    FACT [turn 2]: The cheque was dishonoured on 10 May 2001.
+    DATE [turn 2]: 2001-05-10 (day) - "The cheque was dishonoured on 10 May 2001."
+    PARTIES: supplier
+    SECTION [turn 1]: PPC-489F = Pakistan Penal Code, 1860, section 489F: Dishonestly issuing a cheque
+    LAW VERSION of PPC-489F: 1 amendment note(s); most recent amendment year: 2002.
+    AS OF 2001-05-10: amendments already in force: none; not yet in force: 2002
+    AMENDMENT of PPC-489F [2002]: Ins. by Ord. 85 of 2002, s.2.
+  RETRIEVAL HINT: Pakistan Penal Code, 1860 section 489F Dishonestly issuing a cheque supplier gave cheque bounced reading section Pakistan Penal Code
+  RETRIEVED FOR LAST TURN: PPC-489F, SHC-130975, SHC-130975, SHC-130975, PPC-403
+
+  FINAL ANSWER:
+    Yes, Section 489F was already in force when the cheque bounced on 10 May 2001, as the amendment by Ordinance 85 of 2002 was not in force at that time. The section was added by Ordinance 85 of 2002, Section 2, which came into force after 2001.
+    
+    Sources: PPC-489F
+    
+    This is an AI-4016 student research prototype, not legal advice. Consult a qualified lawyer before acting on any legal matter.
+
+================ Example 2-correction ================
+
+[turn 1] USER: Someone took my mobile phone from my shop on 3 March 2025.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: Someone took my mobile phone from my shop on 3 March 2025.
+    DATE [turn 1]: 2025-03-03 (day) - "Someone took my mobile phone from my shop on 3 March 2025."
+  RETRIEVAL HINT: theft Someone took mobile phone shop
+
+[turn 2] USER: I know who did it. It was my neighbour.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: Someone took my mobile phone from my shop on 3 March 2025.
+    FACT [turn 2]: It was my neighbour.
+    DATE [turn 1]: 2025-03-03 (day) - "Someone took my mobile phone from my shop on 3 March 2025."
+    PARTIES: neighbour
+  RETRIEVAL HINT: theft Someone took mobile phone shop
+
+[turn 3] USER: Sorry, it was 5 March, not 3 March. And it was my cousin, not my neighbour.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: Someone took my mobile phone from my shop on 3 March 2025. (corrected by the user in turn 3)
+    FACT [turn 2]: It was my neighbour. (corrected by the user in turn 3)
+    FACT [turn 3]: Sorry, it was 5 March, not 3 March.
+    FACT [turn 3]: And it was my cousin, not my neighbour.
+    DATE [turn 3]: 2025-03-05 (day) - "Sorry, it was 5 March, not 3 March."
+    CORRECTED [turn 3]: the earlier date 2025-03-03 is wrong; use 2025-03-05.
+    PARTIES: cousin
+    CORRECTED [turn 3]: the other party is not the neighbour.
+  RETRIEVAL HINT: theft Someone took mobile phone shop
+
+[turn 4] USER: Based on what I told you, which section of the Pakistan Penal Code, 1860 covers this?
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: Someone took my mobile phone from my shop on 3 March 2025. (corrected by the user in turn 3)
+    FACT [turn 2]: It was my neighbour. (corrected by the user in turn 3)
+    FACT [turn 3]: Sorry, it was 5 March, not 3 March.
+    FACT [turn 3]: And it was my cousin, not my neighbour.
+    DATE [turn 3]: 2025-03-05 (day) - "Sorry, it was 5 March, not 3 March."
+    CORRECTED [turn 3]: the earlier date 2025-03-03 is wrong; use 2025-03-05.
+    PARTIES: cousin
+    CORRECTED [turn 3]: the other party is not the neighbour.
+  RETRIEVAL HINT: theft Someone took mobile phone shop
+  RETRIEVED FOR LAST TURN: SHC-138377, PPC-378, SHC-122208, SHC-127603, PPC-381A
+
+  FINAL ANSWER:
+    The facts provided involve a cousin taking a mobile phone from the complainant's shop on 5 March 2025. This situation involves the unlawful taking of property from another person's possession. However, the documents provided do not contain any provision of the Pakistan Penal Code, 1860 that specifically addresses the taking of a mobile phone from a shop or the act of taking property without consent in such a context. The only relevant provision mentioned is Section 378 (Theft), which deals with dishonestly removing property from another person's possession. Since the mobile phone was taken from a shop, it may fall under the definition of theft under Section 378 of the PPC, 1860, if the act was done dishonestly and without consent. However, none of the documents explicitly discuss the taking of a mobile phone from a shop or the specific facts of the case. Therefore, based solely on the provided documents, the correct section cannot be definitively determined.
+    
+    Sources: PPC-378
+    
+    This is an AI-4016 student research prototype, not legal advice. Consult a qualified lawyer before acting on any legal matter.
+
+================ Example 3-failure ================
+
+[turn 1] USER: Yesterday my landlord locked me out of the flat I rent.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: Yesterday my landlord locked me out of the flat I rent.
+    PARTIES: landlord
+  RETRIEVAL HINT: recovery of specific immoveable property Yesterday landlord locked out flat rent
+
+[turn 2] USER: It is about the part of the property law on a tenant who stays on after the lease ends.
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: Yesterday my landlord locked me out of the flat I rent.
+    FACT [turn 2]: It is about the part of the property law on a tenant who stays on after the lease ends.
+    PARTIES: landlord, tenant
+  RETRIEVAL HINT: recovery of specific immoveable property Yesterday landlord locked out flat rent
+
+[turn 3] USER: Which section applies and has it been amended?
+  MEMORY AFTER THIS TURN:
+    FACT [turn 1]: Yesterday my landlord locked me out of the flat I rent.
+    FACT [turn 2]: It is about the part of the property law on a tenant who stays on after the lease ends.
+    PARTIES: landlord, tenant
+  RETRIEVAL HINT: recovery of specific immoveable property Yesterday landlord locked out flat rent
+  RETRIEVED FOR LAST TURN: SHC-144051, SRA-8, CPC-128, CPC-4, CPC-16
+
+  FINAL ANSWER:
+    The section that applies is Section 128 of the Code of Civil Procedure, 1908, which deals with suits for the recovery of immoveable property, including cases where a tenant remains after the lease has expired or failed to pay rent. This section has not been amended in the provided documents to alter its applicability or scope. The relevant provision is cited under [CPC-128].
+    
+    Sources: CPC-128
+    
+    This is an AI-4016 student research prototype, not legal advice. Consult a qualified lawyer before acting on any legal matter.
+
+trace written to traces/M3DEMO_20261129-104231.jsonl
