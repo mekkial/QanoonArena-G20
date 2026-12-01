@@ -200,14 +200,18 @@ three M0+A1 rows (\texttt{DEV-T4-0061/62/64}) the model hallucinates an unrelate
 just stated the correct citation in the immediately preceding turn} -- a genuine failure to use
 memory it had already confirmed, distinct from a retrieval gap.
 
-\paragraph{Annotated trace: a success (M3+A1, seed 13, \texttt{DEV-T4-0071}, turn 5).} Memory held
-\texttt{LAW VERSION of PPC-230 ... most recent amendment year: 1981}; the section was retrieved
-first. The raw model answer quoted the amendment note but, in the one case we checked closely for
-this write-up, dropped the final clause carrying the gold keyword ``1981'' because the note text
-was itself cut at 30 words in memory -- a near-success, recorded as E2 in \texttt{ERRORS.csv}
-rather than a clean pass; a genuinely clean success trace with no checker action is
-\todo{pick one directly from a trace file, e.g.\ with \texttt{show\_turn}, and quote its
-memory\_read/retrieve/generate/cite\_check spans here}.
+\paragraph{Annotated trace: a success (M3+A1, seed 13, \texttt{DEV-T4-0062}, turn 4) -- the same
+session as the failure below, with memory as the only difference.} \texttt{memory\_read}:
+``\texttt{SECTION [turn 1]: TPA-108 = Transfer of Property Act, 1882, section 108: Rights and
+liabilities of lessor and lessee. LAW VERSION of TPA-108: 2 amendment note(s); most recent
+amendment year: 1929. AMENDMENT of TPA-108 [1929]: Ins. and subs.\ by Act No.\ XX of 1929,
+s.\ 56.}'' \texttt{retrieve} doc\_ids: \texttt{TPA-108} (all 5 slots, boosted by the retrieval
+hint M3 built from the stored section). \texttt{generate} raw output: ``Yes. The most recent
+amendment note for section 108 ... reads: Ins.\ and subs.\ by Act No.\ XX of 1929, s.\ 56.'' citing
+\texttt{TPA-108} -- matching gold (keyword ``1929'') exactly. \texttt{cite\_check}:
+\texttt{action=none}, nothing to flag. With the same section already named in memory and boosted
+in retrieval, A1 answers correctly first try; contrast the failure below, where M0's short window
+had already lost this same fact two turns later.
 
 \paragraph{Annotated trace: a failure (M0+A1, seed 13, \texttt{DEV-T4-0062}, turn 4).} \texttt{memory\_read}:
 ``User: I also need the exact citation for my file. Assistant: The exact citation for section 108
