@@ -1,0 +1,31 @@
+{
+  "run_id": "G20_M0+A1_dev_s13_20261201-131456",
+  "group_id": "G20",
+  "config": "M0+A1",
+  "memory": "M0",
+  "adapter": "A1",
+  "seed": 13,
+  "split": "dev",
+  "config_hash": "f1c935f7080e",
+  "adapter_hash": "ade2f70fdb9f",
+  "backend": "hf",
+  "prompt_hash": "20043fdea53f",
+  "corpus_hash": "6e449a2a1669",
+  "n_sessions": 100,
+  "wall_clock_s": 795.0,
+  "python": "3.11.18",
+  "summary": {
+    "score": 49.76,
+    "accuracy": 0.51,
+    "citation_f1": 0.475,
+    "abstain_f1": 0.4938,
+    "memory_recall": 0.0,
+    "efficiency": 1.0,
+    "tokens_per_turn": 1598.1,
+    "latency_p50_ms": 3078,
+    "latency_p95_ms": 5001,
+    "ungrounded_rate": 0,
+    "n_turns": 100
+  },
+  "warning": ""
+}
