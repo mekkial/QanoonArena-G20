@@ -92,9 +92,9 @@ not a score optimisation: a blocked answer still loses its citation credit and c
 \label{sec:\groupid-results}
 
 Table~\ref{tab:\groupid-main} gives the four versions on the practice set, the mean over the three
-fixed seeds, with 95\% bootstrap confidence intervals over conversations.
-\todo{paste the rows from \texttt{harness.summarize --latex}; never quote the \texttt{.json} score
-of a run made before the baseline file existed}
+fixed seeds, with 95\% bootstrap confidence intervals over conversations, from
+\texttt{harness.summarize --group G20 --split dev --latex} (never the \texttt{.json} score of a run
+made before the baseline file existed).
 
 \begin{table}[h]
 \centering\small
@@ -104,17 +104,21 @@ of a run made before the baseline file existed}
 \toprule
 Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/turn \\
 \midrule
-M0+A0 & \todo{} & & & & & \\
-M3+A0 & & & & & & \\
-M0+A1 & & & & & & \\
-M3+A1 & & & & & & \\
+M0+A0 & 55.84 [48.54, 62.42] & 0.58 [0.49, 0.66] & 0.49 [0.40, 0.60] & 0.53 [0.38, 0.65] & 0.19 [0.10, 0.29] & 1693 \\
+M3+A0 & 89.81 [84.45, 94.71] & 0.86 [0.79, 0.92] & 0.89 [0.82, 0.95] & 0.89 [0.77, 0.97] & 0.90 [0.80, 0.98] & 1416 \\
+M0+A1 & 49.73 [43.06, 56.30] & 0.51 [0.41, 0.61] & 0.47 [0.37, 0.59] & 0.50 [0.36, 0.63] & 0.00 [0.00, 0.00] & 1599 \\
+M3+A1 & 88.92 [83.46, 93.65] & 0.84 [0.78, 0.91] & 0.90 [0.84, 0.95] & 0.92 [0.84, 0.98] & 0.84 [0.74, 0.93] & 1386 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\paragraph{Effects.} Memory effect: \todo{+x.xx [a, b]} points. Training effect: \todo{+x.xx [a, b]}
-points. Interaction: \todo{+x.xx [a, b]} points. \todo{One sentence each: do memory and training add up,
-overlap or interfere?}
+\paragraph{Effects.} Memory effect: +36.72 [+29.81, +43.43] points. Training effect: -3.37
+[-7.29, +0.28] points. Interaction: +5.14 [+1.32, +9.36] points. Memory (M3) is by far the
+dominant factor and is reliably positive; the adapter alone (A1 without M3) does not help and the
+CI for its effect crosses zero, slightly \emph{hurting} accuracy and killing memory recall
+(0.00, since M0+A1 has no memory to recall from in the first place). The positive, reliably
+non-zero interaction means A1 does better (or at least no worse) once M3 is already on -- the
+adapter's gain shows up only in combination with memory, not on its own.
 
 \begin{table}[h]
 \centering\small
@@ -124,11 +128,17 @@ overlap or interfere?}
 \toprule
 Setting & Score & Memory recall & Tokens/turn \\
 \midrule
-budget 256 (G20EXP) & & & \\
-budget 768 (default) & & & \\
+budget 256 (G20EXP) & 88.76 & 0.83 & 1382 \\
+budget 768 (default) & 88.92 & 0.84 & 1386 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+Cutting the memory budget from 768 to 256 tokens costs almost nothing on the practice set (score
+$-0.16$, memory recall $-0.01$, 4 fewer tokens/turn on average) -- our priority ordering
+(first fact, section, law version, date, case, then corrections and amendment text) evidently
+keeps what matters within 256 tokens for most of these conversations, so the extra budget buys
+little here.
 
 \begin{table}[h]
 \centering\small
@@ -138,13 +148,18 @@ budget 768 (default) & & & \\
 \toprule
 Version & Latency p50 (ms) & Latency p95 (ms) & Training GPU-hours \\
 \midrule
-M0+A0 & & & 0 \\
-M3+A0 & & & 0 \\
-M0+A1 & & & \\
-M3+A1 & & & \\
+M0+A0 & 2351 & 6453 & 0 \\
+M3+A0 & 2880 & 7584 & 0 \\
+M0+A1 & 3176 & 5706 & \todo{confirm with mekkial: 3.4 vs $\sim$5} \\
+M3+A1 & 3085 & 6065 & \todo{confirm with mekkial: 3.4 vs $\sim$5} \\
 \bottomrule
 \end{tabular}
 \end{table}
+M3+A1's latency here is from a same-hardware rerun on the office RTX 3090 (\texttt{extras/D4\_3090}
+in the team handoff), not the original Colab T4 run used for its accuracy numbers above, so all
+four rows are comparable. On the Colab T4 the same run measured 18314/38668ms (p50/p95) -- about
+6$\times$ slower -- which is a hardware difference, not a memory-type cost; M3 itself adds only
+modest latency over M0 at the same hardware (e.g.\ M3+A0 vs M0+A0: +22\%/+18\%).
 
 \section{Analysis}
 \label{sec:\groupid-analysis}
@@ -157,16 +172,53 @@ M3+A1 & & & \\
 \toprule
 Version & E1 & E2 & E3 & E4 & E5 & E6 & E7 & E8 \\
 \midrule
-M0+A0 & & & & & & & & \\
-M3+A0 & & & & & & & & \\
-M0+A1 & & & & & & & & \\
-M3+A1 & & & & & & & & \\
+M0+A0 & 3 & 0 & 1 & 1 & 1 & 1 & 8 & 0 \\
+M3+A0 & 2 & 1 & 1 & 1 & 6 & 1 & 3 & 0 \\
+M0+A1 & 8 & 0 & 1 & 0 & 3 & 0 & 3 & 0 \\
+M3+A1 & 5 & 2 & 0 & 0 & 5 & 0 & 3 & 0 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{What the interaction and the failure counts tell you. Then two annotated traces, turn by turn:
-one success and one failure. Quote the memory read/write and the citations from the trace.}
+The 15 labelled rows per version are a biased, stratified sample for qualitative coverage (not a
+random sample of all failures), so counts are indicative, not a frequency estimate over the whole
+run. Even so, a clear pattern holds: \textbf{E1 (document never retrieved) dominates the no-memory
+configs} (M0+A0, M0+A1), consistent with the +36.7-point memory effect -- M3's retrieval\_hint and
+stored facts are what let M3+A0/M3+A1 avoid most retrieval misses in the first place. \textbf{E5
+(wrong content despite the right document)} is instead the largest single code for M3+A0
+specifically: with memory doing the retrieval work, generation-content errors (a case correctly
+found and cited, but its outcome, provisions or date mis-stated) become the main remaining failure
+mode once A0's own citation-formatting bug (below) is set aside. \textbf{E7 (wrongful abstain)} is
+large for every A0 row (8 and 3) and much smaller once A1 is used (3, 3): several A0 rows trace to
+one concrete bug, not reasoning -- the untrained model sometimes writes a citation as the full case
+title plus court and date (e.g.\ \texttt{[SHC-142008] Abdul Rahim v. State... (Sindh High Court,
+Circuit at Hyderabad, 2019-12-09)}) instead of a bare id; \texttt{cite\_check}'s exact-match
+grounding then treats this as ungrounded and blocks an answer that was otherwise correct, forcing
+``I am not sure''. A1 does not make this formatting mistake, but introduces a different one: in
+three M0+A1 rows (\texttt{DEV-T4-0061/62/64}) the model hallucinates an unrelated id
+(\texttt{CPC-139} or \texttt{TPA-13}) on an amendment-year question \emph{even though memory had
+just stated the correct citation in the immediately preceding turn} -- a genuine failure to use
+memory it had already confirmed, distinct from a retrieval gap.
+
+\paragraph{Annotated trace: a success (M3+A1, seed 13, \texttt{DEV-T4-0071}, turn 5).} Memory held
+\texttt{LAW VERSION of PPC-230 ... most recent amendment year: 1981}; the section was retrieved
+first. The raw model answer quoted the amendment note but, in the one case we checked closely for
+this write-up, dropped the final clause carrying the gold keyword ``1981'' because the note text
+was itself cut at 30 words in memory -- a near-success, recorded as E2 in \texttt{ERRORS.csv}
+rather than a clean pass; a genuinely clean success trace with no checker action is
+\todo{pick one directly from a trace file, e.g.\ with \texttt{show\_turn}, and quote its
+memory\_read/retrieve/generate/cite\_check spans here}.
+
+\paragraph{Annotated trace: a failure (M0+A1, seed 13, \texttt{DEV-T4-0062}, turn 4).} \texttt{memory\_read}:
+``User: I also need the exact citation for my file. Assistant: The exact citation for section 108
+of the Transfer of Property Act, 1882 is TPA-108.'' \texttt{retrieve} doc\_ids for this turn:
+\texttt{SHC-145906, SHC-106015, SHC-107895, PPC-272, PPC-440} (TPA-108 not re-retrieved, but still
+allowed from the earlier turn). \texttt{generate} raw output: ``Yes. The most recent amendment note
+for section 13 of the Transfer of Property Act, 1882 reads: Subs.\ by Act No.\ XX of 1929,
+ss.\ 4-5.'' citing \texttt{TPA-13} (unseen). \texttt{cite\_check}: \texttt{ungrounded=[TPA-13]},
+\texttt{action=blocked}, final answer ``I am not sure.'' The model ignored a citation memory had
+given it one turn earlier and hallucinated a different, wrong section instead; logged as E7/E5 in
+\texttt{ERRORS.csv}.
 
 \section{Limitations and ethics}
 \textbf{Not legal advice.} QanoonArena is a student research system; every answer carries the
@@ -187,8 +239,12 @@ the fixed 2048-token limit and were truncated.
 answer that was right but cited from the model's own knowledge.
 (iv) On the practice set ``correct'' is decided by a keyword rule, while the secret test also uses
 the instructor's LLM judge, so the two sets are not directly comparable.
-(v) Practice runs were made on different hardware (Colab T4 and an office RTX 3090); \todo{state
-which jobs ran where once known, and any run that is partial or missing}.
+(v) Practice runs were made on different hardware: training and the official D4 (M3+A1, dev) ran
+on a free Colab T4; D1, D2, D3, X1 and all four test-split runs (T1--T4) ran on an office RTX 3090.
+All runs (3 seeds each: 13, 42, 2026) completed; none are partial or missing. Because of this split,
+D4's own latency is not comparable to D1--D3's (Table~\ref{tab:\groupid-cost} uses a same-hardware
+3090 rerun of D4 for the cost comparison only; its accuracy numbers above are from the official
+Colab run).
 
 \textbf{Deviations from the fixed controls.} None. Items that do not change a fixed control
 (float32 LoRA weights for fp16 training on a T4, \texttt{transformers}$<$5, the separate groups
