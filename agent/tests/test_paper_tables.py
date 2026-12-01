@@ -34,3 +34,17 @@ def test_error_rows_count_codes_per_version(tmp_path):
     rows = error_rows(f)
     assert rows[0] == "M0+A0 & 0 & 0 & 2 & 0 & 0 & 0 & 0 & 0 \\\\"
     assert rows[-1] == "M3+A1 & 1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\\\"
+
+
+def test_ablation_lists_every_experiment_group_then_the_default(tmp_path):
+    runs(tmp_path)
+    (tmp_path / "G20EXP2_M3+A1_dev_s13.csv").write_bytes((tmp_path / "G20_M3+A1_dev_s13.csv").read_bytes())
+    rows = ablation_rows(tmp_path, exps=(("G20EXP", "budget 256"), ("G20EXP2", "word table off")))
+    assert [r.split(" & ")[0] for r in rows] == ["budget 256", "word table off", "budget 768 (default)"]
+    assert rows[1].split(" & ")[1:3] == rows[2].split(" & ")[1:3]      # same data -> same score and recall
+
+
+def test_missing_experiment_group_becomes_a_comment(tmp_path):
+    runs(tmp_path)
+    rows = ablation_rows(tmp_path, exps=(("G20EXP2", "word table off"),))
+    assert rows[0].startswith("% word table off: no G20EXP2")

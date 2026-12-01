@@ -22,6 +22,15 @@ KIND = {"turn": "CHAIN", "memory_read": "CHAIN", "retrieve": "RETRIEVER", "gener
         "cite_check": "GUARDRAIL", "memory_write": "CHAIN"}
 
 
+GRAPH_ORDER = ["memory_read", "retrieve", "generate", "cite_check", "memory_write"]
+
+
+def child_order(spans: list[dict]) -> list[dict]:
+    """Children by start time; ties (same millisecond) in the agent's graph order."""
+    rank = {n: i for i, n in enumerate(GRAPH_ORDER)}
+    return sorted(spans, key=lambda s: (s["start_ms"], rank.get(s["name"], 99)))
+
+
 def load_turns(traces_dir, group: str, split: str) -> list[list[dict]]:
     """[[root 'turn' span, child spans...], ...] for every turn of that group and split."""
     out = []
@@ -94,10 +103,11 @@ def replay(turns, endpoint: str, group: str, split: str) -> int:
         r = tracer.start_span(f"turn {root['attributes'].get('session_id', '')}#{root['attributes'].get('turn', '')}",
                               start_time=int(root["start_ms"]) * 1_000_000, attributes=otel_attributes(root))
         ctx = trace.set_span_in_context(r)
-        for s in sorted(spans[1:], key=lambda s: s["start_ms"]):
-            c = tracer.start_span(s["name"], context=ctx, start_time=int(s["start_ms"]) * 1_000_000,
+        for i, s in enumerate(child_order(spans[1:])):
+            # +i microseconds keeps the graph order visible when two spans started in the same millisecond
+            c = tracer.start_span(s["name"], context=ctx, start_time=int(s["start_ms"]) * 1_000_000 + i * 1000,
                                   attributes=otel_attributes(s))
-            c.end(end_time=int(s["end_ms"]) * 1_000_000)
+            c.end(end_time=max(int(s["end_ms"]) * 1_000_000, int(s["start_ms"]) * 1_000_000 + i * 1000))
             n += 1
         r.end(end_time=int(root["end_ms"]) * 1_000_000)
         n += 1

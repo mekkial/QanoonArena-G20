@@ -38,3 +38,9 @@ def test_attributes_follow_openinference_names():
     t = otel_attributes(sp("t", "r", None, "turn", user_msg="q", answer={"answer": "a"}, tokens_in=1, extra=[1, 2]))
     assert t["openinference.span.kind"] == "CHAIN" and t["input.value"] == "q"
     assert t["qa.extra"] == "[1, 2]"            # lists and dicts become JSON text
+
+
+def test_children_follow_the_graph_order_when_start_times_tie():
+    from agent.monitor.phoenix_import import child_order
+    spans = [sp("t", n, "r", n) for n in ("memory_write", "cite_check", "generate", "retrieve", "memory_read")]
+    assert [s["name"] for s in child_order(spans)] == ["memory_read", "retrieve", "generate", "cite_check", "memory_write"]

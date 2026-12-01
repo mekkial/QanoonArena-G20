@@ -2,7 +2,8 @@
 
     python -m agent.monitor.paper_tables --group G20 --gpu-hours 5.3
 
-  ablation : M3+A1 with memory budget 256 (group G20EXP) vs the default 768 (group G20), practice set.
+  ablation : M3+A1 with memory budget 256 (group G20EXP) and with the everyday-word table off (G20EXP2)
+             vs the default (group G20), practice set.
              Scores use G20's M0+A0 token baseline, so efficiency is comparable.
   cost     : latency p50 / p95 per version (mean of seeds) and training GPU-hours for the A1 versions.
   errors   : number of labelled mistakes per version and code, from ERRORS.csv.
@@ -28,10 +29,15 @@ def _m(runs: dict[int, dict], key: str) -> float:
     return mean(float(s[key]) for s in runs.values())
 
 
+EXPERIMENTS = (("G20EXP", "budget 256"), ("G20EXP2", "word table off"))
+
+
 def ablation_rows(results_dir, group="G20", exp_group="G20EXP", config="M3+A1", split="dev",
-                  exp_label="budget 256") -> list[str]:
+                  exp_label="budget 256", exps=None) -> list[str]:
+    """One row per experiment group, then the default (group). Scores use `group`'s M0+A0 baseline."""
+    exps = exps or ((exp_group, exp_label),)
     out = []
-    for label, g in ((exp_label, exp_group), ("budget 768 (default)", group)):
+    for label, g in [(lab, g) for g, lab in exps] + [("budget 768 (default)", group)]:
         runs = load_runs(g, split, results_dir, baseline_group=group).get(config)
         if not runs:
             out.append(f"% {label}: no {g} {config} {split} results yet")
@@ -68,7 +74,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     res = ROOT / "results"
     print("% --- ablation (Setting & Score & Memory recall & Tokens/turn)")
-    print("\n".join(ablation_rows(res, a.group, a.group + "EXP", split=a.split)))
+    exps = tuple((a.group + g[3:], label) for g, label in EXPERIMENTS)      # G20EXP, G20EXP2
+    print("\n".join(ablation_rows(res, a.group, split=a.split, exps=exps)))
     print("% --- cost (Version & Latency p50 & Latency p95 & Training GPU-hours)")
     print("\n".join(cost_rows(res, a.group, a.split, a.gpu_hours)))
     err = ROOT / "ERRORS.csv"
