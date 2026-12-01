@@ -45,16 +45,31 @@ epoch 2 (last logged: 0.145). The lower values in epoch 2 are expected, since th
 again; the practice-set results below show how well this generalises.
 
 ## Results on the practice set (mean of 3 seeds)
-_Filled in from `python -m harness.summarize --group G20 --split dev` after the runs (Ahmed)._
+From `python -m harness.summarize --group G20 --split dev` (bootstrap CIs in `report/section.tex`).
 
 | Version | Score | Accuracy | Citation F1 |
 | --- | --- | --- | --- |
-| M0+A0 | | | |
-| M0+A1 | | | |
+| M0+A0 | 55.84 | 0.58 | 0.49 |
+| M0+A1 | 49.73 | 0.51 | 0.47 |
+
+The adapter alone (A1) does not improve on the base model (A0) without memory — in fact it is
+slightly worse on every column here. See `report/section.tex` §Results: the training effect's 95%
+CI crosses zero, and A1's gain only shows up in interaction with M3 memory (M3+A1 vs M3+A0).
 
 ## Known failure cases
-_At least 3 examples where the trained model is wrong, with the error code (E1 to E8), taken from the
-M0+A1 / M3+A1 traces (`python -m agent.monitor.show_turn ...`) once the runs exist._
+From `ERRORS.csv` (`python -m agent.monitor.show_turn` for full traces):
+1. **M0+A1, seed 13, `DEV-T4-0061`, turn 4 (E7/E5).** Memory had just stated "the exact citation
+   ... is PPC-17" one turn earlier; the model hallucinated an unrelated citation (`CPC-139`)
+   instead, got blocked by `cite_check`, and abstained despite having the right answer one turn
+   back in its own context. Two more near-identical cases: `DEV-T4-0062` and `DEV-T4-0064`
+   (same session family, same ignored-memory pattern, different hallucinated ids `TPA-13`/`TPA-13`).
+2. **M0+A1, seed 13, `DEV-T3-0041`, turn 5 (E1).** `PPC-86` was never retrieved for this
+   memory-dependent question; the model answered an unrelated section (`PPC-361`, kidnapping) that
+   it also hallucinated as a citation rather than retrieving.
+3. **M3+A1, seed 13, `DEV-T4-0071`, turn 5 (E2).** Memory correctly held PPC-230's most recent
+   amendment year (1981) in a `LAW VERSION` line, but the model's answer quoted an earlier part of
+   the (30-word-truncated) amendment note and dropped the clause containing "1981" — a
+   memory-presentation limit, not a retrieval or training failure.
 
 ## Limitations
 - The training prompts use the M0 window memory format fixed by `harness.build_sft_data`, so the model

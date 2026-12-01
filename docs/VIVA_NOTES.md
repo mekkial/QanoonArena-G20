@@ -73,8 +73,13 @@ sees that question.
 the citations (**dropped**); if the answer cited something and **none** of it was seen → replace the answer
 with "I am not sure…" (**blocked**), keeping the original in the trace. Section numbers written in the
 text but not seen are only flagged. `QA_CITE_POLICY=flag` reports only.
-Q: *Why block?* A citation the bot never saw is unsupported (a hallucination risk for a lay user); scoring
-also penalises ungrounded citations.
+Q: *Why block?* A citation the bot never saw is unsupported (a hallucination risk for a lay user). This is
+**not** because scoring directly penalises ungrounded citations — checked in `harness/metrics.py`:
+`score` is only `accuracy + citation_f1 (vs gold) + abstain_f1 + memory_recall + efficiency`;
+`ungrounded_cites` is recorded in the results CSV as a diagnostic only, with no weight of its own. Blocking
+still lowers the score indirectly: a dropped/blocked citation can no longer match a gold citation, which
+hurts `citation_f1` and `accuracy`, and a wrongful block can also cost `abstain_f1` (see the E7 rows in
+`ERRORS.csv`). The real reason to block is the safety argument above, not a scoring optimisation.
 
 ## 5. Training A1 (`notebooks/g20_step3_colab.ipynb`)
 
