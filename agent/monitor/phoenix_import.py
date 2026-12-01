@@ -87,7 +87,7 @@ def replay(turns, endpoint: str, group: str, split: str) -> int:
             p = TracerProvider(resource=Resource.create({
                 "service.name": "qanoonarena", "openinference.project.name": f"{group} {cfg} {split}"}))
             p.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=f"{endpoint}/v1/traces"),
-                                                    max_export_batch_size=512))
+                                                    max_queue_size=200_000, max_export_batch_size=512))
             providers[cfg] = p
         tracer = providers[cfg].get_tracer("qanoonarena.replay")
         root = spans[0]
