@@ -233,4 +233,20 @@ other 15); this paper's Results and Analysis sections and
 final pass.
 \end{itemize}
 
+\appendix
+\clearpage
+\section{Appendix: dashboard and traces}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\textwidth]{dashboard.png}
+\caption{Step 4 dashboard (\texttt{agent/monitor/dashboard.py}): the four versions on score, accuracy,
+citation F1, tokens, latency, ungrounded citations and answers blocked by the citation checker; mean of
+3 seeds with $\pm$1 SD. M3+A1 latency is from the same-hardware 3090 re-run.}
+\end{figure}
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.8\textwidth]{phoenix_screenshots/1_projects_four_versions.png}
+\caption{All traces of the four versions loaded into Arize Phoenix (723 turns each on the practice set).}
+\end{figure}
+
 \end{document}
