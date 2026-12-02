@@ -34,17 +34,25 @@ jobs:
             git diff --stat "$FIRST" HEAD -- harness/
             exit 1
           fi
+      - name: Corpus note
+        run: |
+          if [ ! -f harness/corpus/statutes.jsonl ]; then
+            echo "The course law documents are not in this copy, so the corpus-dependent checks below are skipped."
+          fi
       - name: Step 1 questions are valid
+        if: hashFiles('harness/corpus/statutes.jsonl') != ''
         run: |
           for f in contrib/*.jsonl; do
             [ -e "$f" ] || continue
             python -m harness.validate_sessions "$f" --contrib
           done
       - name: Smoke set, regression gate (mock backend)
+        if: hashFiles('harness/corpus/statutes.jsonl') != ''
         # compares with the "<config>|mock" score you committed in results/accepted_smoke.json
         # (create it once: python -m harness.smoke --group G07 --memory M2 --adapter A0 --backend mock --accept)
         run: python -m harness.smoke --group "$GROUP" --memory "$MEMORY" --adapter A0 --backend mock
       - name: Traces are complete
+        if: hashFiles('harness/corpus/statutes.jsonl') != ''
         run: python -m harness.trace_export --group "$GROUP"
       - uses: actions/upload-artifact@v4
         if: always()
