@@ -1,3 +1,8 @@
+> **About this copy.** Group G20's work for AI-4016 Assignment 3 (QanoonArena). To respect the course rules, this
+> repository does **not** include the law documents (`harness/corpus/`, supplied by the course) or our answers to the
+> secret test. Without the documents, the tests and evaluation scripts need the course's corpus placed in
+> `harness/corpus/` to run. Our report is `report/section.pdf`; our results are in `results/`.
+
 # QanoonArena starter kit — AI-4016 Assignment 3
 
 This repository is your starting point for Assignment 3. It contains a working legal
