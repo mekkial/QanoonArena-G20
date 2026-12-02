@@ -21,6 +21,7 @@
 \newcommand{\traintype}{A1 (QLoRA SFT)}
 \newcommand{\members}{Zarpash Nasim, Ahmed Siddiqui, Mekkial Bilal}
 % ----------------------------------------------------------------------
+\setlength{\textfloatsep}{6pt}\setlength{\intextsep}{6pt}\setlength{\abovecaptionskip}{3pt}
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
 
 \title{QanoonArena: \memtype{} with \traintype{}\\[2pt]\large Group \groupid{}}
@@ -61,8 +62,7 @@ taken in priority order until the 768-token budget is full, so minor facts and n
 first. The retrieval hint adds ``\emph{Act} section \emph{N} \emph{title}'' (which triggers the fixed
 retriever's section-number boost), case titles, statute words for everyday wording from a small
 table (e.g.\ ``took my phone'' $\to$ theft), and up to 20 key words of the first fact. Section and
-case ids in memory count as seen documents for citation grounding. Full rules and three example
-conversations: \texttt{MEMORY.md}.
+case ids in memory count as seen documents. Full rules and examples: \texttt{MEMORY.md}.
 
 \subsection{Training}
 A1 is QLoRA supervised fine-tuning of the pinned Qwen3-4B-Instruct-2507 (4-bit NF4). The data are
@@ -84,33 +84,25 @@ exist in the corpus are listed. Ungrounded ids are \emph{dropped} from the citat
 cited something and none of it was seen, the answer is \emph{blocked} and replaced by ``I am not
 sure'', with the original text kept in the trace. Section numbers written in the answer text but
 not seen are only flagged, because judgments legitimately mention other sections. We block rather
-than only flag because a citation the bot never saw is unsupported, and for a legal assistant an
-unsupported citation is a worse failure than an honest ``I am not sure''. This is a safety choice,
-not a score optimisation: a blocked answer still loses its citation credit and can lower abstain F1.
+than only flag because, for a legal assistant, an unsupported citation is worse than an honest
+``I am not sure''; this is a safety choice, not a score optimisation.
 
 \textbf{Monitoring.} Traces were recorded for every turn in the shared QanoonArena format during
 the runs and afterwards loaded into Arize Phoenix with \texttt{agent/monitor/phoenix\_import.py},
-keeping the original timestamps and span structure (Figure~\ref{fig:\groupid-phoenix}).
-
-\begin{figure}[h]
-\centering
-\includegraphics[width=0.55\textwidth]{phoenix_screenshots/1_projects_four_versions.png}
-\caption{The four versions' traces imported into Arize Phoenix.}
-\label{fig:\groupid-phoenix}
-\end{figure}
+keeping the original timestamps and span structure (screenshots in \texttt{report/phoenix\_screenshots/}).
 
 \section{Results}
 \label{sec:\groupid-results}
 
 Table~\ref{tab:\groupid-main} gives the four versions on the practice set, the mean over the three
 fixed seeds, with 95\% bootstrap confidence intervals over conversations, from
-\texttt{harness.summarize --group G20 --split dev --latex} (never the \texttt{.json} score of a run
-made before the baseline file existed).
+\texttt{harness.summarize --group G20 --split dev --latex}.
 
 \begin{table}[h]
 \centering\small
 \caption{Four versions of group \groupid{} on the practice set (mean of 3 seeds, 95\% CI).}
 \label{tab:\groupid-main}
+\footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{lcccccr}
 \toprule
 Version & Score & Accuracy & Citation F1 & Abstain F1 & Memory recall & Tokens/turn \\
@@ -124,13 +116,13 @@ M3+A1 & 88.92 [83.46, 93.65] & 0.84 [0.78, 0.91] & 0.90 [0.84, 0.95] & 0.92 [0.8
 \end{table}
 
 \paragraph{Effects.} Memory: +36.72 [+29.81, +43.43]. Training: -3.37 [-7.29, +0.28] (CI crosses
-zero). Interaction: +5.14 [+1.32, +9.36]. Memory dominates and is reliably positive; the adapter
-alone does not help (and slightly hurts); the reliably positive interaction means A1's gain shows
-up only once M3 is already on, not by itself.
+zero). Interaction: +5.14 [+1.32, +9.36]. Memory dominates and is reliably positive. The adapter does not help:
+it costs 6.1 points without memory and only 0.9 with it, which is what the positive interaction
+measures; A1 never beats A0 on this set.
 
 \begin{table}[h]
 \centering\small
-\caption{Memory budget inside M3 (practice set, M3+A1, mean of 3 seeds).}
+\caption{Memory experiments inside M3 (practice set, M3+A1, mean of 3 seeds).}
 \label{tab:\groupid-ablation}
 \begin{tabular}{lccc}
 \toprule
@@ -164,11 +156,9 @@ M3+A1 & 3085 & 6065 & 3.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
-Practice runs used two machines (all 3 seeds, all complete): training and the official D4 on a
-free Colab T4; D1--D3, X1 and T1--T4 on an office RTX 3090 (same code and adapter). M3+A1's
-latency above is from a same-hardware 3090 rerun (\texttt{report/latency\_3090\_D4}), not the
-Colab run used for its accuracy, so all four rows are comparable; on Colab the same run measured
-18314/38668ms, about 6$\times$ slower -- a hardware effect, not a memory cost.
+Training and the official M3+A1 practice run used a free Colab T4; all other runs an office RTX
+3090 (same code and adapter; all 3 seeds complete). M3+A1's latency is from a 3090 re-run, so the rows are
+comparable; on the T4 it was about 6$\times$ slower.
 
 \paragraph{Bonus (open-leaderboard).} \texttt{QA\_OPEN=1} (\texttt{agent/open\_tricks.py}) scored
 higher than M3+A1 on the practice set, seed 13 (92.71 vs 91.99), so per plan we also ran it on the
@@ -198,55 +188,48 @@ M3+A1 & 5 & 2 & 0 & 0 & 5 & 0 & 3 & 0 \\
 The 15 rows per version are a stratified sample for coverage, not a frequency estimate.
 \textbf{E1} dominates the no-memory configs (M0+A0, M0+A1), matching the +36.7-point memory
 effect. \textbf{E5} is the largest code for M3+A0: once memory does the retrieval, wrong content
-despite the right document is the main failure left. \textbf{E7} is large for both A0 rows but
-mostly traces to one bug: A0 sometimes writes a citation as the full case title plus court and
-date instead of a bare id, which \texttt{cite\_check} blocks as ungrounded even when the answer
-was right. A1 avoids that bug but introduces its own: in three M0+A1 rows
+despite the right document is the main failure left. \textbf{E7} for the A0 rows partly traces to one bug (3 of 8 rows for M0+A0, 3 of 3 for
+M3+A0): A0 sometimes writes a citation as the id plus the full case title, which
+\texttt{cite\_check} treats as an unseen id and blocks even when the answer was right. A1 avoids that bug but introduces its own: in three M0+A1 rows
 (\texttt{DEV-T4-0061/62/64}) it hallucinates an unrelated id (\texttt{CPC-139}/\texttt{TPA-13})
 \emph{despite memory stating the correct citation one turn earlier}.
 
-\paragraph{A success (M3+A1, \texttt{DEV-T4-0062}, turn 4).} Memory already held \texttt{TPA-108}'s
-1929 amendment; retrieval returned it in all 5 slots; the model answered and cited it correctly,
-matching gold.
-
-\paragraph{A failure, same session (M0+A1, turn 4).} M0's window still read ``the citation is
-TPA-108'' one turn earlier, but this turn's retrieval missed it; the model hallucinated
-\texttt{TPA-13} instead, \texttt{cite\_check} blocked it, final answer ``I am not sure'' (E7/E5).
+\textbf{Two traces, same session (\texttt{DEV-T4-0062}, turn 4).} \emph{Success, M3+A1:} memory
+held \texttt{TPA-108} and its 1929 amendment; retrieval returned it in all 5 slots; the answer cited
+it, matching gold. \emph{Failure, M0+A1:} the 2-turn window still read ``the citation is TPA-108'',
+but retrieval missed it; the model cited the unseen \texttt{TPA-13}, \texttt{cite\_check} blocked
+it, and the answer became ``I am not sure'' (E7/E5).
 
 \section{Limitations and ethics}
-\textbf{Not legal advice.} QanoonArena is a student research system; every answer carries the
-disclaimer of the starter code, and it must not be used to decide a real case. A wrong or confidently
-phrased answer about a section number, an amendment year or a court decision would not be detectable
-by a lay user, which is the main ethical risk.
+\textbf{Not legal advice.} Every answer carries the starter's disclaimer; the system must not be
+used to decide a real case, because a confidently wrong section, year or decision is not detectable
+by a lay user.
 
 \textbf{Limitations of our design.}
-(i) M3 extracts facts by rules, so it misses relative dates (``yesterday'', ``last month'') and
-sections described only in words, and its everyday-word table was written by us after looking at
-the practice set; the gain it gave in finding the right section (8 to 21 of 24 scenarios) is
-therefore likely optimistic on unseen wording. The same holds for the amendment-year rule, which was
-also developed on the practice T4 questions.
+(i) M3 extracts facts by rules, so it misses relative dates (``yesterday'') and sections
+described only in words; its word table and amendment-year rule were developed while looking at the
+practice set, so their gains there are likely optimistic.
 (ii) The SFT data use the M0 window-memory prompt format fixed by the harness, not M3's memory
 lines, so A1 was never trained to read M3's memory block; 215 of 1{,}851 training examples exceeded
 the fixed 2048-token limit and were truncated.
-(iii) The citation monitor blocks an answer when every citation was unseen; this can hide an
-answer that was right but cited from the model's own knowledge.
-(iv) On the practice set ``correct'' is decided by a keyword rule, while the secret test also uses
-the instructor's LLM judge, so the two sets are not directly comparable (hardware differences
-across runs are noted with the cost table above).
+(iii) Blocking can hide a right answer: an id written with the case title appended was blocked on
+8 of 723 practice turns each for M0+A0 and M3+A0.
+(iv) Practice ``correct'' is a keyword rule; the secret test uses an LLM judge, so the two are not
+directly comparable.
 
-\textbf{Deviations from the fixed controls.} None; see \texttt{DEVIATIONS.md} for items that do
-not change a fixed control.
+\textbf{Deviations from the fixed controls:} none (other notes in \texttt{DEVIATIONS.md}).
 
 \section*{Contributions}
 \begin{itemize}[leftmargin=*,nosep]
+\item Mekkial Bilal: Step 1 questions and the G37 review; M3 memory design, code and tests
+(\texttt{MEMORY.md}); the A1 QLoRA training notebook and run; the Method section draft;
 the Step 4 tools (the automatic regression test, \texttt{dashboard.py}, the mistake-candidate
 helper, Phoenix import) and the citation-checker policy, the evaluation notebook, the
 reproducibility check (\texttt{compare\_runs.py}), and the repo/CI.
-\item Ahmed Siddiqui: ran D1--D3, X1 and all of T1--T4 on the office 3090 after Colab quota ran
-out, plus the day-2 reproducibility, word-table-off and open-leaderboard runs; the trace exports;
+\item Ahmed Siddiqui: ran D1--D3, X1 and all of T1--T4 on the office 3090, plus the day-2 reproducibility, word-table-off and open-leaderboard runs; the trace exports;
 integration and final submission.
-\item Zarpash Nasim: the M3 demo and D4 run; 45 of the 60 \texttt{ERRORS.csv} labels (M0+A0,
-M3+A0, M0+A1 -- Ahmed labelled the 15 M3+A1 rows); this paper's Results and Analysis sections and
+\item Zarpash Nasim: the M3 demo and D4 run; 45 of the 60 \texttt{ERRORS.csv} labels (Ahmed the
+other 15); this paper's Results and Analysis sections and
 final pass.
 \end{itemize}
 
