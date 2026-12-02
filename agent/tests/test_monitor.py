@@ -67,3 +67,21 @@ def test_error_code_rules():
     assert suggest_code(row(family="T4"), {"citations": ["PPC-17"], "memory_dependent": True}, ["PPC-17"])[0] == "E2"
     assert suggest_code(row(family="T3"), {"citations": ["PPC-86"], "memory_dependent": True}, ["PPC-86"])[0] == "E4"
     assert suggest_code(row(), gold, ["PPC-379"])[0] == "E5"
+
+
+def test_latency_override_replaces_only_latency_and_is_labelled(tmp_path):
+    from collections import Counter
+    res, over = tmp_path / "res", tmp_path / "over"
+    res.mkdir(); over.mkdir()
+    write_run(res, "M0+A0", 13, 1, 1000)
+    write_run(res, "M3+A1", 13, 1, 1000)
+    write_run(over, "M3+A1", 13, 1, 1000)
+    # the re-run is faster: 20 ms instead of 100 ms per turn
+    text = (over / "G20_M3+A1_dev_s13.csv").read_text().replace(",100,0,", ",20,0,")
+    (over / "G20_M3+A1_dev_s13.csv").write_text(text)
+    runs = load_runs("G20", "dev", res)
+    fast = load_runs("G20", "dev", over)
+    html = build_html(runs, "G20", "dev", {"M3+A1": Counter(blocked=3, none=97)}, latency_runs=fast)
+    assert "same-hardware" in html
+    assert runs["M3+A1"][13]["latency_p50_ms"] == 100 and fast["M3+A1"][13]["latency_p50_ms"] == 20
+    assert "blocked by the citation checker" in html and "3.0" in html     # 3 of 100 turns

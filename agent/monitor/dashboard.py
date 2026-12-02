@@ -1,6 +1,7 @@
 """Step 4 dashboard: compare the four versions on score, tokens, speed and wrong citations.
 
     python -m agent.monitor.dashboard --group G20 --split dev     # writes report/dashboard_<group>_<split>.html
+    python -m agent.monitor.dashboard --group G20 --latency-from report/latency_3090_D4   # fair speed chart
 
 Reads the result CSVs in results/ (written by harness.evaluate) and, if present, the
 cite_check spans in traces/ (how often the checker dropped or blocked citations).
@@ -93,12 +94,22 @@ def _bar_chart(title, cfgs, vals, scale) -> str:
     return f'<div class="card"><h2>{html.escape(title)}</h2>{"".join(parts)}</div>'
 
 
-def build_html(runs, group, split, actions=None) -> str:
+def build_html(runs, group, split, actions=None, latency_runs=None) -> str:
+    """latency_runs: optional {version: {seed: summary}} from a re-run on the SAME hardware as the other
+    versions. Its latency replaces the official run's latency for that version only (scores stay official)."""
     cfgs = [c for c in ORDER if c in runs] + sorted(c for c in runs if c not in ORDER)
+    latency_runs = latency_runs or {}
     cards = []
     for key, title, scale in PANELS:
-        vals = [mean_sd([s.get(key, 0) for s in runs[c].values()]) for c in cfgs]
+        use = {c: (latency_runs[c] if key.startswith("latency") and c in latency_runs else runs[c]) for c in cfgs}
+        vals = [mean_sd([s.get(key, 0) for s in use[c].values()]) for c in cfgs]
+        if key.startswith("latency") and latency_runs:
+            title += " (" + ", ".join(sorted(latency_runs)) + ": same-hardware re-run)"
         cards.append(_bar_chart(title, cfgs, vals, scale))
+    if actions:
+        rate = [(100.0 * (actions.get(c) or Counter()).get("blocked", 0) / max(sum((actions.get(c) or Counter()).values()), 1), 0)
+                for c in cfgs]
+        cards.append(_bar_chart("Answers blocked by the citation checker (% of turns)", cfgs, rate, 1))
     rows = []
     for c in cfgs:
         seeds = sorted(runs[c])
@@ -132,6 +143,8 @@ td,th{{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}}
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--latency-from", default=None,
+                   help="folder with a same-hardware re-run (result .csv files) used only for the latency charts")
     p.add_argument("--group", required=True)
     p.add_argument("--split", default="dev")
     p.add_argument("--out", default=None)
@@ -141,7 +154,8 @@ def main(argv=None):
         raise SystemExit(f"No results for {a.group} on {a.split}. Run harness.evaluate first.")
     out = Path(a.out or ROOT / "report" / f"dashboard_{a.group}_{a.split}.html")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(build_html(runs, a.group, a.split, checker_actions(a.group, a.split, ROOT / "traces")))
+    lat = load_runs(a.group, a.split, Path(a.latency_from)) if a.latency_from else None
+    out.write_text(build_html(runs, a.group, a.split, checker_actions(a.group, a.split, ROOT / "traces"), lat))
     print(f"dashboard written to {out}")
 
 
