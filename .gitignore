@@ -23,3 +23,4 @@ G20_shared/
 run_*.log
 timing_*.log
 report/*.pdf.tmp
+docs
