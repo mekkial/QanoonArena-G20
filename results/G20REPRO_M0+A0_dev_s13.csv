@@ -1,0 +1,11 @@
+group_id,config,memory,adapter,seed,split,session_id,turn,family,correct,cite_precision,cite_recall,abstain_expected,abstained,memory_recall,ungrounded_cites,parse_ok,tokens_in,tokens_out,latency_ms,mem_tokens,failure_code
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0001,1,T1,1,1.0,1.0,0,0,,0,1,1166,28,1534,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0002,1,T1,0,0.0,0.0,0,0,,0,1,1177,48,761,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0003,1,T1,1,1.0,1.0,0,0,,0,1,1029,46,715,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0004,1,T1,1,1.0,1.0,0,0,,0,1,1198,32,553,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0005,1,T1,1,1.0,1.0,0,0,,0,1,1250,30,530,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0006,1,T1,1,1.0,1.0,0,0,,0,1,1048,220,3020,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0007,1,T1,1,1.0,1.0,0,0,,0,1,646,27,437,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0008,1,T1,1,1.0,1.0,0,0,,0,1,781,29,473,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0009,1,T1,1,1.0,1.0,0,0,,0,1,775,48,727,0,
+G20REPRO,M0+A0,M0,A0,13,dev,DEV-T1-0010,1,T1,0,0.0,0.0,0,0,,0,1,667,181,2457,0,
