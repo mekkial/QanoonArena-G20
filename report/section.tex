@@ -164,9 +164,11 @@ M3+A1 & 3085 & 6065 & 3.4 \\
 \bottomrule
 \end{tabular}
 \end{table}
-M3+A1's latency is from a same-hardware 3090 rerun (\texttt{report/latency\_3090\_D4}), not the
-Colab run used for its accuracy above, so all four rows are comparable; on Colab the same run
-measured 18314/38668ms, about 6$\times$ slower -- a hardware effect, not a memory cost.
+Practice runs used two machines (all 3 seeds, all complete): training and the official D4 on a
+free Colab T4; D1--D3, X1 and T1--T4 on an office RTX 3090 (same code and adapter). M3+A1's
+latency above is from a same-hardware 3090 rerun (\texttt{report/latency\_3090\_D4}), not the
+Colab run used for its accuracy, so all four rows are comparable; on Colab the same run measured
+18314/38668ms, about 6$\times$ slower -- a hardware effect, not a memory cost.
 
 \paragraph{Bonus (open-leaderboard).} \texttt{QA\_OPEN=1} (\texttt{agent/open\_tricks.py}) scored
 higher than M3+A1 on the practice set, seed 13 (92.71 vs 91.99), so per plan we also ran it on the
@@ -203,16 +205,13 @@ was right. A1 avoids that bug but introduces its own: in three M0+A1 rows
 (\texttt{DEV-T4-0061/62/64}) it hallucinates an unrelated id (\texttt{CPC-139}/\texttt{TPA-13})
 \emph{despite memory stating the correct citation one turn earlier}.
 
-\paragraph{A success (M3+A1, seed 13, \texttt{DEV-T4-0062}, turn 4).} Memory already held
-\texttt{TPA-108} with its 1929 amendment note; retrieval returned \texttt{TPA-108} in all 5 slots
-(boosted by the hint memory built); the model answered and cited it correctly, matching gold
-exactly; \texttt{cite\_check} flagged nothing.
+\paragraph{A success (M3+A1, \texttt{DEV-T4-0062}, turn 4).} Memory already held \texttt{TPA-108}'s
+1929 amendment; retrieval returned it in all 5 slots; the model answered and cited it correctly,
+matching gold.
 
-\paragraph{A failure, same session (M0+A1, turn 4).} M0's 2-turn window still read ``the exact
-citation ... is TPA-108'' from one turn earlier, but this turn's own retrieval missed it
-(\texttt{SHC-145906}, \texttt{PPC-272/440}, ...); the model hallucinated \texttt{TPA-13} instead,
-\texttt{cite\_check} blocked it as ungrounded, and the final answer was ``I am not sure'' --
-logged E7/E5.
+\paragraph{A failure, same session (M0+A1, turn 4).} M0's window still read ``the citation is
+TPA-108'' one turn earlier, but this turn's retrieval missed it; the model hallucinated
+\texttt{TPA-13} instead, \texttt{cite\_check} blocked it, final answer ``I am not sure'' (E7/E5).
 
 \section{Limitations and ethics}
 \textbf{Not legal advice.} QanoonArena is a student research system; every answer carries the
@@ -232,29 +231,23 @@ the fixed 2048-token limit and were truncated.
 (iii) The citation monitor blocks an answer when every citation was unseen; this can hide an
 answer that was right but cited from the model's own knowledge.
 (iv) On the practice set ``correct'' is decided by a keyword rule, while the secret test also uses
-the instructor's LLM judge, so the two sets are not directly comparable.
-(v) Practice runs used two machines: training and the official D4 on a free Colab T4; D1--D3, X1
-and T1--T4 on an office RTX 3090 (same code and adapter). All runs (3 seeds) completed; none are
-partial or missing. D4's own latency is not comparable to the 3090 rows' (Table~\ref{tab:\groupid-cost}
-uses a 3090 rerun of D4 for the cost comparison only).
+the instructor's LLM judge, so the two sets are not directly comparable (hardware differences
+across runs are noted with the cost table above).
 
-\textbf{Deviations from the fixed controls.} None. Items that do not change a fixed control
-(float32 LoRA weights for fp16 training on a T4, \texttt{transformers}$<$5, the separate groups
-G20EXP and G20OPEN) are listed in \texttt{DEVIATIONS.md}.
+\textbf{Deviations from the fixed controls.} None; see \texttt{DEVIATIONS.md} for items that do
+not change a fixed control.
 
 \section*{Contributions}
 \begin{itemize}[leftmargin=*,nosep]
-\item Mekkial Bilal: Step 1 corpus and questions, M3 memory design and code, QLoRA training (A1),
-the Step 4 citation-checker policy.
+the Step 4 tools (the automatic regression test, \texttt{dashboard.py}, the mistake-candidate
+helper, Phoenix import) and the citation-checker policy, the evaluation notebook, the
+reproducibility check (\texttt{compare\_runs.py}), and the repo/CI.
 \item Ahmed Siddiqui: ran D1--D3, X1 and all of T1--T4 on the office 3090 after Colab quota ran
-out; the day-2 reproducibility, word-table-off and open-leaderboard runs; integration, trace
-exports, Phoenix import, the dashboard and paper tables; final submission.
-\item Zarpash Nasim: the M3 demo and D4 run; all 60 \texttt{ERRORS.csv} labels; this paper's
-Results and Analysis sections and final pass.
+out, plus the day-2 reproducibility, word-table-off and open-leaderboard runs; the trace exports;
+integration and final submission.
+\item Zarpash Nasim: the M3 demo and D4 run; 45 of the 60 \texttt{ERRORS.csv} labels (M0+A0,
+M3+A0, M0+A1 -- Ahmed labelled the 15 M3+A1 rows); this paper's Results and Analysis sections and
+final pass.
 \end{itemize}
-
-\appendix
-\section{Appendix}
-\todo{Optional: extra tables, prompts by hash, more traces.}
 
 \end{document}
