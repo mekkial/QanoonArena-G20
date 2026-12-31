@@ -5,6 +5,8 @@ corrections, and checks its own citations before it answers.
 
 ![Replay: without memory the bot loses the first message; with memory it finds the right section](report/demo.gif)
 
+**▶ [Download the full film, with sound](report/film.mp4?raw=true)** (86 seconds, 8 MB)
+
 *A replay of recorded answers and memory contents from our runs.*
 
 > **Not legal advice.** This is a student research prototype.
